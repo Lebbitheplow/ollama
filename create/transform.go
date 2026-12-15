@@ -1,6 +1,7 @@
 package create
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 
@@ -33,6 +34,16 @@ func applyByteTransform(ts TensorSpec, sources []*safetensors.TensorData) (*safe
 		}
 		return td, nil
 
+	case TransformUnitE8M0:
+		if len(ts.OutShape) != 2 || ts.OutShape[0] <= 0 || ts.OutShape[1] <= 0 || ts.OutDtype != "U8" {
+			return nil, fmt.Errorf("invalid MXFP8 scale shape %v", ts.OutShape)
+		}
+		n := int64(ts.OutShape[0]) * int64(ts.OutShape[1])
+		if n > 64<<20 {
+			return nil, fmt.Errorf("MXFP8 scale %s exceeds 64 MiB", ts.Name)
+		}
+		// E8M0 encodes 2^0 with the exponent bias 127.
+		return safetensors.NewTensorDataFromBytes(ts.Name, "U8", ts.OutShape, bytes.Repeat([]byte{127}, int(n))), nil
 	case TransformExpandE8M0:
 		if len(sources) != 1 || sources[0].Dtype != "F8_E8M0" || len(sources[0].Shape) != 2 ||
 			len(ts.OutShape) != 2 || ts.OutDtype != "U8" ||

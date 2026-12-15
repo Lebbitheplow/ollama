@@ -55,6 +55,11 @@ func inferSafetensorsConfig(modelDir string, cfg sourceModelConfig, parserOverri
 		sourceDecisionRenderer = rendererName
 		decisionModel = true
 		decisionVision = cfg.VisionConfig != nil
+	case "NemotronForDecision":
+		if parserOverride != "" || (rendererOverride != "" && rendererOverride != "nemotron-decision") {
+			return model.ConfigV2{}, fmt.Errorf("Nemotron decision models require renderer %q and no parser", "nemotron-decision")
+		}
+		rendererName, decisionModel = "nemotron-decision", true
 	case "ClefForDecision":
 		rendererName, decisionModel = "clef", true
 		decisionVision = cfg.VisionConfig != nil

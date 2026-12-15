@@ -70,6 +70,20 @@ func (t *Tokenizer) appendEncodedChunk(ids []int32, c encodeChunk) []int32 {
 	return t.encodeChunkInto(c.text, ids)
 }
 
+// EncodeLiteral encodes user text without interpreting added tokens. Keep
+// their boundaries so BPE cannot merge a literal with its neighbors. Only
+// the local copy bypasses matching; the tokenizer may be shared by requests.
+func (t *Tokenizer) EncodeLiteral(s string) []int32 {
+	plain := *t
+	plain.specialTokenMatcher = addedTokenMatcher{}
+	plain.normalizedTokenMatcher = addedTokenMatcher{}
+	var ids []int32
+	for _, piece := range t.specialTokenMatcher.split(s) {
+		ids = append(ids, plain.Encode(piece.text, false)...)
+	}
+	return ids
+}
+
 // Encode tokenizes text to token IDs.
 // Parallel encoding is used only for very large inputs with enough chunks per worker.
 func (t *Tokenizer) Encode(s string, addBOS bool) []int32 {

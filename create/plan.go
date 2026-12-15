@@ -27,6 +27,10 @@ const (
 	// TransformRelabelU8 relabels an F8_E4M3 scale as U8 so the loader reads
 	// its raw bytes; the bytes themselves are unchanged.
 	TransformRelabelU8 Transform = "relabel_u8"
+
+	// TransformUnitE8M0 supplies unit group scales for a scalar-scaled FP8 matrix.
+	TransformUnitE8M0 Transform = "unit_e8m0"
+
 	// TransformExpandE8M0 repeats each 32-row block scale for every output
 	// row, preserving its E8M0 byte value for MLX's row-wise MXFP8 layout.
 	TransformExpandE8M0 Transform = "expand_e8m0"

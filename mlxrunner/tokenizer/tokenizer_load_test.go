@@ -127,3 +127,17 @@ func TestIgnoreMerges(t *testing.T) {
 		})
 	}
 }
+
+func TestEncodeLiteral(t *testing.T) {
+	tok, err := LoadFromBytes([]byte(`{"model":{"type":"BPE","ignore_merges":true,"vocab":{"a":0,"<":1,"x":2,">":3,"y":4,"a<":5},"merges":[]},"added_tokens":[{"id":6,"content":"<x>","special":true},{"id":7,"content":"<y>","special":false}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const s = "a<x><y>a"
+	if got := tok.EncodeLiteral(s); !slices.Equal(got, []int32{0, 1, 2, 3, 1, 4, 3, 0}) {
+		t.Errorf("literal: %v", got)
+	}
+	if got := tok.Encode(s, false); !slices.Equal(got, []int32{0, 6, 7, 0}) {
+		t.Errorf("ordinary encode changed: %v", got)
+	}
+}
